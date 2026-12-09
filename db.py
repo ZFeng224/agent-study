@@ -38,9 +38,20 @@ def get_recent(limit: int = 5):
     conn.close()
     return rows
 
+def get_recent_conversations(limit: int = 5) -> list[dict]:
+    conn = get_connection()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT id, question, created_at FROM conversations ORDER BY id DESC LIMIT %s",
+        (limit,),
+    )
+    results = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return results
+
 
 if __name__ == "__main__":
-    new_id = save_conversation("什么是 Agent？", "测试回答", "glm-4.7-flash")
-    print("插入成功，id =", new_id)
-    for row in get_recent(5):
-        print(row["id"], row["question"], row["created_at"])
+    rows = get_recent_conversations(5)
+    for row in rows:
+        print(row["id"],row["question"])

@@ -5,6 +5,16 @@ from pydantic import BaseModel
 from db import save_conversation
 from llm_client import ask
 
+# 日志
+import logging
+import time
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
+logger = logging.getLogger(__name__)
+
 app = FastAPI()
 
 MODEL = "glm-4.7-flash"
@@ -34,15 +44,20 @@ def ask_endpoint(req: AskRequest):
     question = req.question.strip()
     if not question:
         raise HTTPException(status_code=400, detail="question 不能为空")
+    
+    start = time.perf_counter()
+    logger.info("收到问题: %s",question[:50])
 
     try:
         answer = FAKE_ANSWER if USE_FAKE_ANSWER else ask(question)
     except requests.exceptions.HTTPError as e:
         if e.response is not None and e.response.status_code == 429:
+            logger.warning("模型限流429,耗时 %.2fs",time.perf_counter() - start)
             raise HTTPException(
                 status_code=429,
                 detail="模型现在限流了，等几分钟再试一次，这条没有存库。",
             )
+        logger.error("模型服务错误: %s",e)
         raise HTTPException(status_code=502, detail=f"模型服务返回错误：{e}")
     except (requests.exceptions.ReadTimeout, requests.exceptions.ConnectionError):
         raise HTTPException(
@@ -51,4 +66,5 @@ def ask_endpoint(req: AskRequest):
         )
 
     new_id = save_conversation(question, answer, MODEL)
+    logger.info("回答成功 id=%s 耗时 %.2fs",new_id,time.perf_counter() - start)
     return {"answer": answer, "id": new_id}
