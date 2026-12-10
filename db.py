@@ -1,6 +1,6 @@
 import os
 import mysql.connector
-
+import json
 
 def get_connection():
     return mysql.connector.connect(
@@ -41,17 +41,25 @@ def get_recent(limit: int = 5):
 def get_recent_conversations(limit: int = 5) -> list[dict]:
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
-    cursor.execute(
-        "SELECT id, question, created_at FROM conversations ORDER BY id DESC LIMIT %s",
-        (limit,),
-    )
-    results = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    return results
+    try:
+        cursor.execute(
+            "SELECT id, question, created_at FROM conversations ORDER BY id DESC LIMIT %s",
+            (limit,),
+        )
+        results = cursor.fetchall()
+        return results
+    finally:
+        cursor.close()
+        conn.close()
 
+def export_conversations(path):
+    recent_conversations = get_recent_conversations(20)
+    with open(path,"w",encoding="utf-8") as f:
+        json.dump(recent_conversations,f,ensure_ascii=False,indent=2,default=str)
 
 if __name__ == "__main__":
-    rows = get_recent_conversations(5)
-    for row in rows:
-        print(row["id"],row["question"])
+    export_conversations("conversations.json")
+    with open("conversations.json","r",encoding="utf-8") as f:
+        data = json.load(f)
+    print("读到",len(data),"条")
+    print(data[0])
