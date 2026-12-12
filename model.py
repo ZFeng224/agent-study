@@ -7,6 +7,9 @@ class Conversation:
     question: str
     created_at:str
     
+    def summary(self) -> str:
+        return f"#{self.id} {self.question} ({self.created_at})"
+    
 with open("conversations.json","r",encoding="utf-8") as f:
     rows = json.load(f)
 
@@ -16,4 +19,4 @@ for row in rows:
     conversations.append(c)
 
 for c in conversations:
-    print(c.id,c.question[:20])
+    print(c.summary())
