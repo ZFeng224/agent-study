@@ -8,8 +8,18 @@ def parse_answer(text):
             raise ValueError(f"缺少字段: {field}")
     return data
 
+def clean_json_text(text):
+    text = text.strip("")
+    if text.startswith("```"):
+        lines = text.split("\n")
+        lines = lines[1:-1]
+        text = "\n".join(lines)
+    return text
+
 if __name__ == "__main__":
-    prompt = '只返回JSON，不要其他文字，格式：{"answer":"...","reason":"..."}。问题：Python 里 list 和 tuple 有什么区别？用一句话回答放进 answer，理由放进 reason。'
-    text = ask(prompt)
-    print("模型原始返回",text)
-    print("解析结果：",parse_answer(text))
+    # prompt = '只返回JSON，不要其他文字，格式：{"answer":"...","reason":"..."}。问题：Python 里 list 和 tuple 有什么区别？用一句话回答放进 answer，理由放进 reason。'
+    # text = ask(prompt)
+    # print("模型原始返回",text)
+    # print("解析结果：",parse_answer(text))
+    print(clean_json_text("```json\n{\"answer\": \"B\"}\n```"))
+    print(clean_json_text('{"answer": "B"}'))
