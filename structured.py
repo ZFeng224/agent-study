@@ -2,14 +2,16 @@ import json
 from llm_client import ask
 
 def parse_answer(text):
-    data = json.loads(text)          # 字符串 -> dict
+    data = json.loads(clean_json_text(text))          # 字符串 -> dict
     for field in ["answer", "reason"]:
         if field not in data:
             raise ValueError(f"缺少字段: {field}")
+        if not isinstance(data[field],str):
+            raise ValueError(f"{field} 类型错误，期望 str，实际 {type(data[field]).__name__}")
     return data
 
 def clean_json_text(text):
-    text = text.strip("")
+    text = text.strip()
     if text.startswith("```"):
         lines = text.split("\n")
         lines = lines[1:-1]
@@ -21,5 +23,8 @@ if __name__ == "__main__":
     # text = ask(prompt)
     # print("模型原始返回",text)
     # print("解析结果：",parse_answer(text))
-    print(clean_json_text("```json\n{\"answer\": \"B\"}\n```"))
-    print(clean_json_text('{"answer": "B"}'))
+    # print(clean_json_text("```json\n{\"answer\": \"B\"}\n```"))
+    # print(clean_json_text('{"answer": "B"}'))
+    # print(parse_answer('{"answer": "B", "reason": "因为"}'))
+    # print(parse_answer('{"answer": "B"}'))
+    print(parse_answer('{"answer": 123, "reason": "因为"}'))
