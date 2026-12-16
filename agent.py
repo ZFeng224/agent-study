@@ -2,48 +2,28 @@ import os,requests
 from tool import TOOLS,run_tool
 import json
 
-messages = [{"role":"user","content":"帮我算一下123乘456"}]
-resp = requests.post(
-    "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-    headers={"Authorization": f"Bearer {os.environ['ZHIPU_API_KEY']}"},
-    json={
-        "model": "glm-4.7-flash",
-        "messages": messages,
-        "tools": TOOLS,
-        "tool_choice": "auto",
-    },
-    timeout = 120
-)
+def ask_agent(question, max_steps=5):
+    messages = [{"role": "user", "content": question}]
+    for step in range(max_steps):
+        resp = requests.post(
+            "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+            headers={"Authorization": f"Bearer {os.environ['ZHIPU_API_KEY']}"},
+            json={"model": "glm-4.7-flash", "messages": messages, "tools": TOOLS},
+            timeout=120,
+        )
+        if resp.status_code != 200:
+            return f"模型请求失败: {resp.status_code}"
+        message = resp.json()["choices"][0]["message"]
+        messages.append(message)
+        if not message.get("tool_calls"):
+            return message["content"]
+        for call in message["tool_calls"]:
+            name = call["function"]["name"]
+            args = json.loads(call["function"]["arguments"])
+            result = run_tool(name, args)
+            messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
+    return "超过最大步数，还没得出答案"
 
-print(resp.status_code)
-print(resp.text)
-data = resp.json()
-message = data["choices"][0]["message"]
-print(message)
-messages.append(message)
-print(messages)
-
-call = message["tool_calls"][0]
-name = call["function"]["name"]
-args = json.loads(call["function"]["arguments"])
-result = run_tool(name,args)
-print(name,args)
-print(result)
-
-messages.append({
-    "role" : "tool",
-    "tool_call_id" : call["id"],
-    "content" : result
-})
-
-resp2 = requests.post(
-    "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-    headers={"Authorization": f"Bearer {os.environ.get('ZHIPU_API_KEY')}"},
-    json = {"model": "glm-4.7-flash","messages": messages,"tools": TOOLS},
-    timeout=120
-)
-print(resp2.status_code)
-if resp2.status_code != 200:
-    print(resp2.text)
-else:
-    print(resp2.json()["choices"][0]["message"]["content"])
+if __name__ == "__main__":
+    print(ask_agent("帮我算一下 25 乘 4"))
+    print(ask_agent("什么是 Agent？"))

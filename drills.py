@@ -1,3 +1,4 @@
+# 字符串练习：用 repr 看清空格和换行，再观察拆分与拼接。
 # s = "  hello agent   \n"
 
 # print(s)
@@ -29,6 +30,7 @@
 # print(text.replace("json","JSON"))
 # print(repr(text))
 
+# 字典练习：区分键不存在和键存在但值为 0 的情况。
 # data = {"answer":"B","reason":"因为"}
 # 安全取值,键不在会给默认值(和data["..."]取值的优势),不报错--(键,默认值)
 # print(data.get("answer"))
@@ -71,31 +73,39 @@
 # print(truncate("hello",10))
 # print(truncate("hello world",5))
 
-import os
-import requests
+# # 以下是当前启用的练习：环境变量、文件路径和 HTTP 请求。
+# import os
+# import requests
 
-# environ 不是函数，是一个类 dict 的东西，装着所有环境变量
-print(os.environ.get("ZHIPU_API_KEY") is not None)
-print(os.environ.get("不存在的变量","默认值"))
+# # environ 不是函数，是一个类 dict 的东西，装着所有环境变量
+# print(os.environ.get("ZHIPU_API_KEY") is not None)
+# print(os.environ.get("不存在的变量","默认值"))
 
-# 输出当前工作目录路径，就是终端现在所在的那个文件夹
-print(os.getcwd())
+# # 输出当前工作目录路径，就是终端现在所在的那个文件夹
+# print(os.getcwd())
 
-# 判断文件或文件夹存不存在
-print(os.path.exists("tool.py"))
+# # 判断文件或文件夹存不存在
+# print(os.path.exists("tool.py"))
 
-# 把几段路径拼成完整路径，自动加分隔符
-print(os.path.join("notes","day9.md"))
+# # 把几段路径拼成完整路径，自动加分隔符
+# print(os.path.join("notes","day9.md"))
 
-# get是获取传递来的数据 post是把数据推到服务器上
-resp = requests.get("https://httpbin.org/get",timeout=10)
+# # get是获取传递来的数据 post是把数据推到服务器上
+# resp = requests.get("https://httpbin.org/get",timeout=10)
 
-# 状态码：服务器返回的数字结果。200 成功，400 你请求写错了，429 限流，500 服务器自己出错
-print(resp.status_code)
+# # 状态码：服务器返回的数字结果。200 成功，400 你请求写错了，429 限流，500 服务器自己出错
+# print(resp.status_code)
 
-# 服务器返回的是 JSON 字符串，.json() 把它解析成 Python 的 dict，
-# 和 json.loads 干的是同一件事
-print(resp.json())
+# # 服务器返回的是 JSON 字符串，.json() 把它解析成 Python 的 dict，
+# # 和 json.loads 干的是同一件事
+# print(resp.json())
 
-# 是原始字符串：resp.text 是服务器返回的没解析的文字
-print(resp.text[:100])
+# # 是原始字符串：resp.text 是服务器返回的没解析的文字
+# print(resp.text[:100])
+
+tools = ["tool_get_recent","tool_calculate"]
+for i,name in enumerate(tools):
+    print(i,name)
+print(len(tools))
+print("tool_calculate" in tools)
+print([t for t in tools if t.startswith("tool_c")])

@@ -8,6 +8,8 @@ from db import get_recent_conversations,save_conversation
 import logging
 import time
 
+from agent import ask_agent
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s %(message)s",
@@ -24,6 +26,7 @@ USE_FAKE_ANSWER = False
 FAKE_ANSWER = "（测试回答）模型暂时不可用，这是用来跑通接口和存库的固定回答。"
 
 
+# 两个模型分别声明请求正文和成功响应的字段。
 class AskRequest(BaseModel):
     question: str
 
@@ -33,11 +36,13 @@ class AskResponse(BaseModel):
     id: int
 
 
+# 健康检查只返回固定状态，不调用模型或数据库。
 @app.get("/")
 def health():
     return {"status": "ok"}
 
 
+# POST 处理问答入口；先清理首尾空白，再拦截空问题。
 @app.post("/ask", response_model=AskResponse)
 def ask_endpoint(req: AskRequest):
     question = req.question.strip()
@@ -47,6 +52,7 @@ def ask_endpoint(req: AskRequest):
     start = time.perf_counter()
     logger.info("收到问题: %s",question[:50])
 
+    # 测试开关只决定回答来源；异常分支把上游错误转换成 HTTP 响应。
     try:
         answer = FAKE_ANSWER if USE_FAKE_ANSWER else ask(question)
     except requests.exceptions.HTTPError as e:
@@ -64,6 +70,7 @@ def ask_endpoint(req: AskRequest):
             detail="模型响应超时（120 秒没回来），等一会儿再试一次，这条没有存库。",
         )
 
+# GET 读取最近的会话摘要，limit 控制条数。
 @app.get("/conversations")
 def get_result(limit: int = 5):
     return get_recent_conversations(limit)
@@ -71,3 +78,10 @@ def get_result(limit: int = 5):
     new_id = save_conversation(question, answer, MODEL)
     logger.info("回答成功 id=%s 耗时 %.2fs",new_id,time.perf_counter() - start)
     return {"answer": answer, "id": new_id}
+
+@app.post("/agent")
+def agent_ask(req:AskRequest):
+    if not req.question.strip():
+        raise HTTPException(status_code=400,detail="问题不能为空")
+    answer = ask_agent(req.question)
+    return {"answer":answer}
