@@ -8,9 +8,23 @@ def tool_get_recent(limit = 5):
         lines.append(f"#{row['id']} {row['question']} {row['created_at']}")
     return "\n".join(lines)
 
+def tool_calculate(a,b,op):
+    if op == "+":
+        return str(a + b)
+    elif op == "-":
+        return str(a - b)
+    elif op == "*":
+        return str(a * b)
+    elif op == "/":
+        if b == 0:
+            return "错误:除数不能为0"
+    return f"错误：不支持的运算符{op}"
+
 def run_tool(name,args):
     if name == "tool_get_recent":
         return tool_get_recent(**args)
+    elif name == "tool_calculate":
+        return tool_calculate(**args)
     raise ValueError(f"未知工具: {name}")
 
 TOOLS = [
@@ -30,10 +44,35 @@ TOOLS = [
                 "required" : [],
             },
         } ,
-    }
+    },
+
+    {
+        "type" : "function",
+        "function" : {
+            "name" : "tool_calculate",
+            "description" : "这是一个方法，能够计算加减乘除,需要计算的时候调用",
+            "parameters" : {
+                "type" : "object",
+                "properties" : {
+                    "a" : {
+                        "type" : "number",
+                        "description" : "算式前一个数字",
+                    },
+                    "b" : {
+                        "type" : "number",
+                        "description" : "算式后一个数字",
+                    },
+                    "op" : {
+                        "type" : "string",
+                        "description" : "'+','-','*','/'"
+                    },
+                },
+                "required" : ["a","b","op"],
+            },
+        } ,
+    },
 ]
 
 if __name__=="__main__":
-    print(tool_get_recent(3))
-    print(run_tool("tool_get_recent", {"limit": 2}))
-    print(run_tool("不存在的工具", {}))
+    print(run_tool("tool_calculate", {"a": 123, "b": 456, "op": "*"}))
+    print(run_tool("tool_calculate", {"a": 1, "b": 0, "op": "/"}))

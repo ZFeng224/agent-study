@@ -50,23 +50,52 @@
 # print(isinstance(123,str))
 
 
-def safe_get(data,key,default=""):
-    # 有小bug 当值为0或false会返回default
-    # result = data.get(key)
-    # if not result:
-    #     return default
-    # return result
+# def safe_get(data,key,default=""):
+#     # 有小bug 当值为0或false会返回default
+#     # result = data.get(key)
+#     # if not result:
+#     #     return default
+#     # return result
 
-    return data.get(key,default)
+#     return data.get(key,default)
 
-print(safe_get({"a": 1}, "a"))
-print(safe_get({"a": 1}, "b", "无"))
-print(safe_get({"a": 0}, "a", "无"))
+# print(safe_get({"a": 1}, "a"))
+# print(safe_get({"a": 1}, "b", "无"))
+# print(safe_get({"a": 0}, "a", "无"))
 
-def truncate(text:str,limit:int):
-    if len(text) > limit:
-        return text[:limit] + "..."
-    return text
+# def truncate(text:str,limit:int):
+#     if len(text) > limit:
+#         return text[:limit] + "..."
+#     return text
 
-print(truncate("hello",10))
-print(truncate("hello world",5))
+# print(truncate("hello",10))
+# print(truncate("hello world",5))
+
+import os
+import requests
+
+# environ 不是函数，是一个类 dict 的东西，装着所有环境变量
+print(os.environ.get("ZHIPU_API_KEY") is not None)
+print(os.environ.get("不存在的变量","默认值"))
+
+# 输出当前工作目录路径，就是终端现在所在的那个文件夹
+print(os.getcwd())
+
+# 判断文件或文件夹存不存在
+print(os.path.exists("tool.py"))
+
+# 把几段路径拼成完整路径，自动加分隔符
+print(os.path.join("notes","day9.md"))
+
+# get是获取传递来的数据 post是把数据推到服务器上
+resp = requests.get("https://httpbin.org/get",timeout=10)
+
+# 状态码：服务器返回的数字结果。200 成功，400 你请求写错了，429 限流，500 服务器自己出错
+print(resp.status_code)
+
+# 服务器返回的是 JSON 字符串，.json() 把它解析成 Python 的 dict，
+# 和 json.loads 干的是同一件事
+print(resp.json())
+
+# 是原始字符串：resp.text 是服务器返回的没解析的文字
+print(resp.text[:100])
