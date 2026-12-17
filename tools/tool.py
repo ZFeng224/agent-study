@@ -1,6 +1,7 @@
-from db import get_recent_conversations
+from data.db import get_recent_conversations
 
 
+# 把数据库返回的记录整理成逐行文本，作为工具结果。
 def tool_get_recent(limit = 5):
     rows = get_recent_conversations(limit)
     lines = []
@@ -8,6 +9,7 @@ def tool_get_recent(limit = 5):
         lines.append(f"#{row['id']} {row['question']} {row['created_at']}")
     return "\n".join(lines)
 
+# 根据 op 进入对应的计算分支；返回值是供模型读取的文本。
 def tool_calculate(a,b,op):
     if op == "+":
         return str(a + b)
@@ -20,6 +22,7 @@ def tool_calculate(a,b,op):
             return "错误:除数不能为0"
     return f"错误：不支持的运算符{op}"
 
+# 只分发到这里明确列出的工具；**args 把模型给出的字典拆成具名参数。
 def run_tool(name,args):
     if name == "tool_get_recent":
         return tool_get_recent(**args)
@@ -27,6 +30,7 @@ def run_tool(name,args):
         return tool_calculate(**args)
     raise ValueError(f"未知工具: {name}")
 
+# 发给模型的工具目录：说明工具名称、用途、参数类型和必填项，不执行函数。
 TOOLS = [
     {
         "type" : "function",

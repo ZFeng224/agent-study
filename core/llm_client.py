@@ -3,11 +3,13 @@ import time
 import requests
 
 
+# 同步模型客户端：读取环境变量，发送问题，返回第一条候选消息的正文。
 def ask(question: str) -> str:
     api_key = os.getenv("ZHIPU_API_KEY")
     if not api_key:
         raise ValueError("没读到 ZHIPU_API_KEY，请先设置环境变量")
 
+    # 最多尝试三次；只有限流、读取超时或连接错误会进入等待重试。
     for attempt in range(3):
         try:
             resp = requests.post(
@@ -22,6 +24,7 @@ def ask(question: str) -> str:
                 },
                 timeout=60,
             )
+            # 先检查 HTTP 状态；错误由下方的异常分支处理。
             resp.raise_for_status()
             return resp.json()["choices"][0]["message"]["content"]
         except (requests.exceptions.HTTPError, requests.exceptions.ReadTimeout, requests.exceptions.ConnectionError) as e:

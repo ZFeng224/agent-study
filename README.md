@@ -17,7 +17,8 @@ python -m pip install -r requirements.txt
 
 启动
 bash
-python -m uvicorn app:app --reload
+python -m uvicorn api.app:app --reload
 打开 http://127.0.0.1:8000/docs
 POST /ask 提问存库
+POST /agent 工具调用问答
 GET /conversations 查最近记录

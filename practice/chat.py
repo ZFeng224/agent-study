@@ -1,9 +1,10 @@
 import time
 import requests
-from llm_client import ask
-from db import save_conversation
+from core.llm_client import ask
+from data.db import save_conversation
 
 
+# 命令行入口：循环读入问题，输入 exit 退出，空输入不发送。
 def main():
     print("输入问题，输入 exit 退出")
     while True:
@@ -14,6 +15,7 @@ def main():
         if not question:
             continue
 
+        # 先请求模型；如果遇到限流，就回到输入提示，不写入这次记录。
         try:
             start = time.time()
             answer = ask(question)
@@ -23,6 +25,7 @@ def main():
                 continue
             raise
 
+        # 模型返回后计算耗时，再把问答写入数据库并显示记录 ID。
         duration_ms = int((time.time() - start) * 1000)
         print(f"助手：{answer}")
         new_id = save_conversation(question, answer, "glm-4.7-flash")

@@ -2,13 +2,13 @@ import requests
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from llm_client import ask
-from db import get_recent_conversations,save_conversation
+from core.llm_client import ask
+from data.db import get_recent_conversations,save_conversation
 # 日志
 import logging
 import time
 
-from agent import ask_agent
+from core.agent import ask_agent
 
 logging.basicConfig(
     level=logging.INFO,

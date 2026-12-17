@@ -4,6 +4,7 @@ import os
 import httpx
 
 
+# 异步示例：等待 HTTP 时可让出执行权；退出 async with 会关闭客户端。
 async def ask_async(question: str) -> str:
     api_key = os.getenv("ZHIPU_API_KEY")
     if not api_key:
@@ -21,6 +22,7 @@ async def ask_async(question: str) -> str:
                 "messages": [{"role": "user", "content": question}],
             },
         )
+        # 先检查 HTTP 状态，再从第一条候选消息中取回答正文。
         resp.raise_for_status()
         return resp.json()["choices"][0]["message"]["content"]
 
@@ -30,5 +32,6 @@ async def main():
     print(answer)
 
 
+# 直接运行这个文件时，用 asyncio.run 启动示例协程。
 if __name__ == "__main__":
     asyncio.run(main())

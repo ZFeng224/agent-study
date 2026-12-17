@@ -1,6 +1,7 @@
 import json
-from llm_client import ask
+from core.llm_client import ask
 
+# 先清理模型文本，再解析 JSON，并检查 answer 和 reason 是否存在、是否为字符串。
 def parse_answer(text):
     data = json.loads(clean_json_text(text))          # 字符串 -> dict
     for field in ["answer", "reason"]:
@@ -10,6 +11,7 @@ def parse_answer(text):
             raise ValueError(f"{field} 类型错误，期望 str，实际 {type(data[field]).__name__}")
     return data
 
+# 去掉首尾空白；如果以代码围栏开头，当前实现保留中间的行。
 def clean_json_text(text):
     text = text.strip()
     if text.startswith("```"):
@@ -18,6 +20,7 @@ def clean_json_text(text):
         text = "\n".join(lines)
     return text
 
+# 下方用固定字符串练习字段检查，不需要请求模型。
 if __name__ == "__main__":
     # prompt = '只返回JSON，不要其他文字，格式：{"answer":"...","reason":"..."}。问题：Python 里 list 和 tuple 有什么区别？用一句话回答放进 answer，理由放进 reason。'
     # text = ask(prompt)
