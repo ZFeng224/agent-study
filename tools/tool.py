@@ -20,6 +20,7 @@ def tool_calculate(a,b,op):
     elif op == "/":
         if b == 0:
             return "错误:除数不能为0"
+        return str(a / b)
     return f"错误：不支持的运算符{op}"
 
 # 只分发到这里明确列出的工具；**args 把模型给出的字典拆成具名参数。

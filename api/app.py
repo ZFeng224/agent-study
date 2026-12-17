@@ -72,15 +72,14 @@ def ask_endpoint(req: AskRequest):
             status_code=504,
             detail="模型响应超时（120 秒没回来），等一会儿再试一次，这条没有存库。",
         )
+    new_id = save_conversation(req.question, answer, MODEL)
+    logger.info("回答成功 id=%s 耗时 %.2fs", new_id, time.perf_counter() - start)
+    return {"answer": answer, "id": new_id}
 
 # GET 读取最近的会话摘要，limit 控制条数。
 @app.get("/conversations")
 def get_result(limit: int = 5):
     return get_recent_conversations(limit)
-
-    new_id = save_conversation(question, answer, MODEL)
-    logger.info("回答成功 id=%s 耗时 %.2fs",new_id,time.perf_counter() - start)
-    return {"answer": answer, "id": new_id}
 
 @app.post("/agent")
 def agent_ask(req:AskRequest):
