@@ -103,9 +103,37 @@
 # # 是原始字符串：resp.text 是服务器返回的没解析的文字
 # print(resp.text[:100])
 
-tools = ["tool_get_recent","tool_calculate"]
-for i,name in enumerate(tools):
-    print(i,name)
-print(len(tools))
-print("tool_calculate" in tools)
-print([t for t in tools if t.startswith("tool_c")])
+# tools = ["tool_get_recent","tool_calculate"]
+# for i,name in enumerate(tools):
+#     print(i,name)
+# print(len(tools))
+# print("tool_calculate" in tools)
+# print([t for t in tools if t.startswith("tool_c")])
+
+# def count_up(n):
+#     for i in range(n):
+#         yield i
+
+# def words():
+#     yield "你"
+#     yield "好"
+#     yield "吗"
+
+
+# for x in count_up(3):
+#     print(x)
+
+# for w in words():
+#     print(w,end="")
+
+# print()
+# print(count_up(3))
+# print(list(count_up(3)))
+import time
+def words():
+    for w in ["你","好","吗"]:
+        time.sleep(1)
+        yield w
+
+for w in words():
+    print(w,flush=True)

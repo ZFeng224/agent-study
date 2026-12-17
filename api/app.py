@@ -10,6 +10,9 @@ import time
 
 from core.agent import ask_agent
 
+from fastapi.responses import StreamingResponse
+from core.llm_client import stream_answer
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s %(message)s",
@@ -85,3 +88,7 @@ def agent_ask(req:AskRequest):
         raise HTTPException(status_code=400,detail="问题不能为空")
     answer = ask_agent(req.question)
     return {"answer":answer}
+
+@app.post("/ask/stream")
+def ask_stream(req: AskRequest):
+    return StreamingResponse(stream_answer(req.question),media_type="text/plain; charset=utf-8")

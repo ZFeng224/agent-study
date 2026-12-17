@@ -1,7 +1,7 @@
 import os
 import time
 import requests
-
+import json
 
 # 同步模型客户端：读取环境变量，发送问题，返回第一条候选消息的正文。
 def ask(question: str) -> str:
@@ -36,6 +36,36 @@ def ask(question: str) -> str:
                 time.sleep(wait)
                 continue
             raise
+
+def stream_answer(question):
+    resp = requests.post(
+        " https://open.bigmodel.cn/api/paas/v4/chat/completions",
+        headers={"Authorization": f"Bearer {os.environ['ZHIPU_API_KEY']}"},
+        json={
+            "model": "glm-4.7-flash",
+            "messages": [{"role": "user","content": question}],
+            "stream": True,
+        },
+        stream=True,
+        timeout=120
+    )
+    if resp.status_code != 200:
+        yield f"模型请求失败：{resp.status_code}"
+        return 
+    for line in resp.iter_lines():
+        if not line:
+            continue
+        text = line.decode("utf-8")
+        if not text.startswith("data:"):
+            continue
+        payload = text[5:].strip()
+        if payload == "[DONE]":
+            break
+        data = json.loads(payload)
+        delta = data["choices"][0]["delta"]
+        piece = delta.get("content","")
+        if piece:
+            yield piece
 
 if __name__ == "__main__":
     print(ask("用一句话解释什么是 Agent"))
