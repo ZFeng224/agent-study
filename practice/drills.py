@@ -129,11 +129,26 @@
 # print()
 # print(count_up(3))
 # print(list(count_up(3)))
-import time
-def words():
-    for w in ["你","好","吗"]:
-        time.sleep(1)
-        yield w
 
-for w in words():
-    print(w,flush=True)
+# import time
+# def words():
+#     for w in ["你","好","吗"]:
+#         time.sleep(1)
+#         yield w
+
+# for w in words():
+#     print(w,flush=True)
+
+# import math
+# def cosine(a,b):
+#     dot = sum(x*y for x,y in zip(a,b))
+#     na = math.sqrt(sum(x*x for x in a))
+#     nb = math.sqrt(sum(y*y for y in b))
+#     return dot / (na * nb)
+
+# print(cosine([1,0],[1,0]))
+# print(cosine([1,0],[0,1]))
+# print(cosine([1,1],[1,0]))
+
+l = [1,2,3,4,5]
+print([n*n for n in l if n > 2])
