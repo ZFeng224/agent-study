@@ -1,18 +1,25 @@
 import math
 import os,requests
+import chromadb
 
-def chunk_text(text,size=100):
-    chunks = []
-    for i in range(0,len(text),size):
-        chunks.append(text[i:i+size])
-    return chunks
+client = chromadb.PersistentClient(path="data/chroma_db")
+collection = client.get_or_create_collection(
+    name="knowledge",
+    metadata={"hnsw:space":"cosine"},
+)
 
-def retrieve(chunks,keyword):
-    return [c for c in chunks if keyword in c]
+# def chunk_text(text,size=100):
+#     chunks = []
+#     for i in range(0,len(text),size):
+#         chunks.append(text[i:i+size])
+#     return chunks
 
-def build_prompt(question,chunks):
-    context = "\n".join(chunks)
-    return f"根据以下资料回答问题,资料里没有就说不知道。\n资料: \n{context}\n问题: {question}"
+# def retrieve(chunks,keyword):
+#     return [c for c in chunks if keyword in c]
+
+# def build_prompt(question,chunks):
+#     context = "\n".join(chunks)
+#     return f"根据以下资料回答问题,资料里没有就说不知道。\n资料: \n{context}\n问题: {question}"
 
 def cosine(a,b):
     dot = sum(x*y for x,y in zip(a,b))
@@ -49,14 +56,33 @@ def answer_with_rag(question,chunks,chunk_vectors):
     resp.raise_for_status()
     return resp.json()["choices"][0]["message"]["content"]
 
+def ingest(chunks):
+    if collection.count() > 0:
+        print("已经入库,跳过")
+        return
+    vecs = embed(chunks)
+    collection.add(
+        ids=[f"chunk-{i}" for i in range(len(chunks))],
+        documents=chunks,
+        embeddings=vecs,
+    )
+    print("入库",collection.count(),"块")
+
+def search_knowledge(question,k=2):
+    q = embed([question])[0]
+    results = collection.query(query_embeddings=[q],n_results=k)
+    print (results["distances"][0])
+    return results["documents"][0]
+
 if __name__ == "__main__":
     chunks = [
     "RAG检索增强生成的工作流程是先把文档切块转向量存入知识库，提问时检索最相关的片段拼进提示词让大模型基于资料回答",
     "流式输出通过yield逐字返回回答，用户不用等待全部生成完就能看到内容",
     "红烧肉的做法是五花肉先焯水去腥，再加冰糖酱油小火慢炖四十分钟收汁",
     ]
-    vecs = embed(chunks)
-    print(answer_with_rag("知识库问答是怎么工作的", chunks, vecs))
+    print(search_knowledge("知识库问答系统是怎么检索资料的"))
+    # vecs = embed(chunks)
+    # print(answer_with_rag("知识库问答是怎么工作的", chunks, vecs))
     # q = embed(["知识库问答系统是怎么检索资料的"])[0]
     # print(retrieve_by_vector(chunks, vecs, q, k=1))
     # print(len(vecs[0]))

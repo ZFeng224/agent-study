@@ -150,5 +150,12 @@
 # print(cosine([1,0],[0,1]))
 # print(cosine([1,1],[1,0]))
 
-l = [1,2,3,4,5]
-print([n*n for n in l if n > 2])
+# l = [1,2,3,4,5]
+# print([n*n for n in l if n > 2])
+
+results = {"documents": [["块1", "块2"]], "distances": [[0.38, 0.55]]}
+print (results["documents"][0][0],end=" ")
+print(results["distances"][0][0])
+
+chunks = ["a","b","c"]
+print([f"chunk-{n}" for n in range(len(chunks))])
